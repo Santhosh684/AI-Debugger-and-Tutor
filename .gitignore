@@ -1,0 +1,7 @@
+# Ignore Python and Node.js related files
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.vscode/
+.env
