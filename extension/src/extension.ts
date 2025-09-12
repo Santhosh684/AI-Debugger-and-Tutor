@@ -1,0 +1,120 @@
+import * as vscode from 'vscode';
+import axios from 'axios'; // Import axios
+
+export function activate(context: vscode.ExtensionContext) {
+  console.log('AI Debugger extension is now active!');
+
+  let disposable = vscode.commands.registerCommand('ai-debugger.start', () => {
+    const panel = vscode.window.createWebviewPanel(
+      'aiDebugger',
+      'AI Debugger',
+      vscode.ViewColumn.One,
+      {
+        enableScripts: true
+      }
+    );
+
+    panel.webview.html = getWebviewContent();
+
+    // ---- NEW: Handle messages from the webview ----
+    panel.webview.onDidReceiveMessage(
+      async message => {
+        switch (message.command) {
+          case 'askAI':
+            try {
+              // Call the backend's /debug endpoint
+              const response = await axios.post('http://127.0.0.1:8000/debug', {
+                question: message.text
+              });
+              
+              // Send the backend's response back to the webview
+              panel.webview.postMessage({ 
+                command: 'showResponse', 
+                data: response.data 
+              });
+
+            } catch (error) {
+              // Handle errors (e.g., if the backend is not running)
+              panel.webview.postMessage({
+                command: 'showError',
+                text: 'Error: Could not connect to the backend.'
+              });
+            }
+            return;
+        }
+      },
+      undefined,
+      context.subscriptions
+    );
+  });
+
+  context.subscriptions.push(disposable);
+}
+
+function getWebviewContent() {
+  return `<!DOCTYPE html>
+  <html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>AI Debugger</title>
+      <style>
+        body { font-family: sans-serif; }
+        #responseArea { 
+          border: 1px solid #ccc; 
+          padding: 10px; 
+          min-height: 100px; 
+          white-space: pre-wrap; /* Allows text to wrap */
+          background-color: #f5f5f5;
+        }
+        pre { background-color: #eee; padding: 10px; border-radius: 5px; }
+      </style>
+  </head>
+  <body>
+      <h1>AI DEBUGGER</h1>
+      <p>Ask a question about your code or an error.</p>
+
+      <textarea id="userInput" rows="5" cols="60" placeholder="Type your question here..."></textarea>
+      <br>
+      <button id="askButton">Ask AI</button>
+
+      <hr>
+      <h2>Response</h2>
+      <div id="responseArea"></div>
+
+      <!-- NEW: JavaScript to connect to the extension -->
+      <script>
+        const vscode = acquireVsCodeApi();
+        const askButton = document.getElementById('askButton');
+        const userInput = document.getElementById('userInput');
+        const responseArea = document.getElementById('responseArea');
+
+        // 1. Send message when button is clicked
+        askButton.addEventListener('click', () => {
+          const message = userInput.value;
+          vscode.postMessage({
+            command: 'askAI',
+            text: message
+          });
+        });
+
+        // 2. Listen for messages from the extension
+        window.addEventListener('message', event => {
+          const message = event.data;
+          switch (message.command) {
+            case 'showResponse':
+              // Display the data from the backend (nicely formatted)
+              responseArea.innerHTML = '<pre><code>' + JSON.stringify(message.data, null, 2) + '</code></pre>';
+              break;
+            case 'showError':
+              // Display an error message
+              responseArea.innerText = message.text;
+              break;
+          }
+        });
+      </script>
+  </body>
+  </html>`;
+}
+
+export function deactivate() {}
