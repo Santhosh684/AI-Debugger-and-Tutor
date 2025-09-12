@@ -8,7 +8,9 @@
   "main": "./out/extension.js",
   "scripts": {
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+     "build": "tsc -p ./",
+    "start": "node out/extension.js"
   },
   "contributes": {
     "commands": [
