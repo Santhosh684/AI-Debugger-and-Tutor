@@ -18,7 +18,6 @@ async def ping():
 
 @app.post("/debug")
 async def debug(req: DebugRequest):
-    # Echo back for Day1 testing
     return {
         "received_code": req.code,
         "received_error": req.error,
