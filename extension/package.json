@@ -8,7 +8,9 @@
   "main": "./out/extension.js",
   "scripts": {
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+    "build": "tsc -p ./",
+    "start": "node out/extension.js"
   },
   "contributes": {
     "commands": [
@@ -17,5 +19,13 @@
         "title": "Start AI Debugger"
       }
     ]
+  },
+  "dependencies": {
+    "axios": "^1.12.1"
+  },
+  "devDependencies": {
+    "@types/axios": "^0.9.36",
+    "@types/node": "^24.3.1",
+    "@types/vscode": "^1.104.0"
   }
 }
