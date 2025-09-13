@@ -9,6 +9,16 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- Configuration ---
+# ...existing code...
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+if os.getenv("TOGETHER_API_KEY"):
+     print("API KEY:", os.getenv("TOGETHER_API_KEY")) 
+else:
+    exit()  # Add this line for debugging
+# ...existing code...
 API_KEY = os.getenv("TOGETHER_API_KEY")
 client = together.Together(api_key=API_KEY)
 app = FastAPI(title="AI Tutor Backend")
