@@ -1,112 +1,99 @@
 import os
 import together
+import json
 from fastapi import FastAPI
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
+# Load environment variables
 load_dotenv()
 
 # --- Configuration ---
-# Get the API key from environment variables
 API_KEY = os.getenv("TOGETHER_API_KEY")
-
-# Create a client instance for Together AI
 client = together.Together(api_key=API_KEY)
+app = FastAPI(title="AI Tutor Backend")
 
-app = FastAPI(title="AI Debugger Backend")
+# In-memory store for errors
+error_context_store = {}
 
 # --- Pydantic Models ---
-class DebugRequest(BaseModel):
-    code: str | None = None
-    error: str | None = None
-    question: str | None = None
+class ErrorPayload(BaseModel):
+    sessionId: str
+    errorMessage: str
+    file: str
+    line: int
+    severity: str
 
 class TutorRequest(BaseModel):
+    sessionId: str
     question: str
-    context: str | None = None
 
 # --- Prompt Templates ---
-# (These are the same excellent prompts you provided)
 DEBUG_PROMPT = """
-You are an expert AI debugger assistant. Analyze the following code and error to help the user understand and fix the issue.
+You are an AI coding tutor helping a user with a specific error.
+Given the error context and their question, explain why the error happened and provide step-by-step instructions to fix it.
+Format your response as a valid JSON object with ONLY the following keys: "explanation", "stepsToFix" (as an array of strings), and "resources" (as an array of relevant URLs).
 
-CODE:
-{code}
-
-ERROR:
-{error}
-
-USER QUESTION (if provided):
-{question}
-
-Please provide a comprehensive response with these sections:
-
-## 🔍 Error Analysis
-## 🛠️ Solution
-## ✅ Corrected Code
-## 💡 Prevention Tips
-"""
-
-TUTOR_PROMPT = """
-You are a patient, encouraging coding tutor helping students learn programming concepts.
+ERROR CONTEXT:
+{error_context}
 
 USER QUESTION:
 {question}
-
-CONTEXT (if provided):
-{context}
-
-Please provide a comprehensive learning experience with these sections:
-
-## 📚 Concept Explanation
-## 🎯 Key Points
-## 💻 Code Examples
-## ⚠️ Common Mistakes
 """
 
+TUTOR_PROMPT = """
+You are an AI coding tutor. A user is asking a general programming question.
+Provide a clear and concise explanation to help them understand the concept.
+Format your response as a valid JSON object with ONLY the following keys: "explanation", "stepsToFix" (as an empty array), and "resources" (as an array of relevant URLs).
+
+USER QUESTION:
+{question}
+"""
 
 # --- Helper Function to Call LLM ---
-def call_llm(prompt: str) -> str:
-    """Helper function to call the Together AI LLM"""
-    # Check if the API key was found before trying to make a call
+def call_llm_for_tutor(prompt: str) -> dict:
     if not API_KEY:
-        return "🤖 Mock Response: API key not found. Please set TOGETHER_API_KEY in your .env file."
+        return {
+            "explanation": "This is a mock explanation because the AI is not configured.",
+            "stepsToFix": ["Set the TOGETHER_API_KEY in your .env file."],
+            "resources": ["https://docs.together.ai/docs/quickstart"]
+        }
     try:
-        # Use the client object to make the API call
         response = client.chat.completions.create(
             model="mistralai/Mixtral-8x7B-Instruct-v0.1",
             messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
         )
-        return response.choices[0].message.content
+        return json.loads(response.choices[0].message.content)
     except Exception as e:
-        return f"❌ Error calling Together AI API: {str(e)}"
+        print(f"Error calling Together AI: {e}")
+        return {"explanation": f"Error from AI API: {e}", "stepsToFix": [], "resources": []}
 
 # --- API Endpoints ---
-@app.get("/")
-def read_root():
-    return {"message": "Hello, FastAPI is working!"}
-
-@app.get("/ping")
-async def ping():
-    return {"status": "ok", "msg": "pong"}
-
-@app.post("/debug")
-async def debug(req: DebugRequest):
-    prompt = DEBUG_PROMPT.format(
-        code=req.code or "No code provided",
-        error=req.error or "No error provided", 
-        question=req.question or "No specific question"
-    )
-    ai_response = call_llm(prompt)
-    return {"response": ai_response}
+@app.post("/errors")
+async def receive_error(error: ErrorPayload):
+    print(f"Received error for session {error.sessionId}: {error.errorMessage}")
+    error_context_store[error.sessionId] = error.dict()
+    return {"status": "ok", "message": "Error context received"}
 
 @app.post("/tutor")
 async def tutor(req: TutorRequest):
-    prompt = TUTOR_PROMPT.format(
-        question=req.question,
-        context=req.context or "No additional context provided"
-    )
-    ai_response = call_llm(prompt)
-    return {"response": ai_response}
+    """AI Tutor endpoint that handles both error-specific and general questions."""
+    error_context = error_context_store.get(req.sessionId)
+    
+    # --- MODIFICATION: Check if there is an error context ---
+    if error_context:
+        # If an error exists, use the DEBUG_PROMPT for a specific fix
+        prompt = DEBUG_PROMPT.format(
+            error_context=json.dumps(error_context, indent=2),
+            question=req.question
+        )
+        # Clear the error context after using it so the next question is general
+        del error_context_store[req.sessionId]
+    else:
+        # If no error exists, use the general TUTOR_PROMPT
+        prompt = TUTOR_PROMPT.format(question=req.question)
+
+    ai_response = call_llm_for_tutor(prompt)
+    return ai_response
 
