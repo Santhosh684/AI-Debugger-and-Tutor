@@ -1,0 +1,3 @@
+{
+  "error": "Traceback (most recent call last):\n  File \"D:\\ai-debugger\\backend\\error_capture.py\", line 65, in <module>\n    buggy()\n  File \"D:\\ai-debugger\\backend\\error_capture.py\", line 57, in buggy\n    print(a[5])  # IndexError\n          ~^^^\nIndexError: list index out of range\n"
+}

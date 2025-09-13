@@ -1,0 +1,22 @@
+2025-09-11 20:01:14,908 - INFO - Started server process [32652]
+2025-09-11 20:01:14,908 - INFO - Waiting for application startup.
+2025-09-11 20:01:14,908 - INFO - Application startup complete.
+2025-09-11 20:01:24,577 - INFO - Shutting down
+2025-09-11 20:01:24,689 - INFO - Waiting for application shutdown.
+2025-09-11 20:01:24,689 - INFO - Application shutdown complete.
+2025-09-11 20:01:24,689 - INFO - Finished server process [32652]
+2025-09-11 20:01:25,949 - INFO - Started server process [20848]
+2025-09-11 20:01:25,949 - INFO - Waiting for application startup.
+2025-09-11 20:01:25,949 - INFO - Application startup complete.
+2025-09-11 20:02:04,186 - ERROR - Debug info received: {"code":null,"error":"Traceback (most recent call last):\n  File \"d:\\ai-debugger\\backend\\error_capture.py\", line 57, in <module>\n    buggy()\n  File \"d:\\ai-debugger\\backend\\error_capture.py\", line 54, in buggy\n    print(a[5])  # This will raise IndexError\n          ~^^^\nIndexError: list index out of range\n","question":null,"note":"Enhanced error capture with retry and async POST"}
+2025-09-11 20:04:03,724 - INFO - Shutting down
+2025-09-11 20:04:03,836 - INFO - Waiting for application shutdown.
+2025-09-11 20:04:03,836 - INFO - Application shutdown complete.
+2025-09-11 20:04:03,838 - INFO - Finished server process [20848]
+2025-09-11 20:04:05,697 - INFO - Started server process [23500]
+2025-09-11 20:04:05,701 - INFO - Waiting for application startup.
+2025-09-11 20:04:05,701 - INFO - Application startup complete.
+2025-09-11 20:04:09,277 - INFO - Shutting down
+2025-09-11 20:04:09,389 - INFO - Waiting for application shutdown.
+2025-09-11 20:04:09,389 - INFO - Application shutdown complete.
+2025-09-11 20:04:09,389 - INFO - Finished server process [23500]
