@@ -40,6 +40,21 @@
                     "type": "webview"
                 }
             ]
-        }
+        },
+        "commands": [
+            {
+                "command": "ai-debugger.runWithCapture",
+                "title": "Run Python File with Error Capture",
+                "category": "AI Debugger"
+            }
+        ],
+        "keybindings": [
+            {
+                "command": "ai-debugger.runWithCapture",
+                "key": "ctrl+shift+r",
+                "mac": "cmd+shift+r",
+                "when": "editorLangId == python"
+            }
+        ]
     }
 }

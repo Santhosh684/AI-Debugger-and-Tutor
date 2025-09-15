@@ -4,6 +4,7 @@ exports.activate = activate;
 exports.deactivate = deactivate;
 const vscode = require("vscode");
 const axios_1 = require("axios");
+const path = require("path");
 // We need this library to generate unique session IDs.
 // If you haven't installed it, run: npm install uuid && npm install @types/uuid --save-dev
 const uuid_1 = require("uuid");
@@ -32,6 +33,32 @@ function activate(context) {
             }
         }
     });
+    // Add this to the activate function
+    // Register command to run Python file with error capture
+    let runWithCaptureCommand = vscode.commands.registerCommand('ai-debugger.runWithCapture', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            vscode.window.showErrorMessage('No active editor');
+            return;
+        }
+        const document = editor.document;
+        if (document.languageId !== 'python') {
+            vscode.window.showErrorMessage('Not a Python file');
+            return;
+        }
+        const filePath = document.uri.fsPath;
+        // Create terminal if it doesn't exist
+        let terminal = vscode.window.terminals.find(t => t.name === 'AI Debugger');
+        if (!terminal) {
+            terminal = vscode.window.createTerminal('AI Debugger');
+        }
+        // Show the terminal
+        terminal.show();
+        // Run the file with our wrapper script
+        const wrapperPath = path.join(context.extensionPath, '..', 'backend', 'run_with_capture.py');
+        terminal.sendText(`python "${wrapperPath}" "${filePath}"`);
+    });
+    context.subscriptions.push(runWithCaptureCommand);
 }
 // Helper function to send errors to the backend
 async function sendErrorPayload(error) {
