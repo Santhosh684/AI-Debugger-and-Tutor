@@ -70,8 +70,9 @@ npm install
 ```
 
 ### Step 2: Run the Backend
-```bash
+
 Open VS Code with the backend as root directory and run:
+```bash
 uvicorn main:app --reload
 ```
 ### Step 3: Run the Extension
@@ -87,4 +88,5 @@ Inside the extensions VS Code window, press F5.
 A new VS Code window will pop up.
 
 On the left sidebar, scroll to the bottom and find AI Debugger and Tutor.
+
 
