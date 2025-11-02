@@ -1,0 +1,5 @@
+{
+  "error": "Traceback (most recent call last):\n  File \"d:\\ai-debugger\\backend\\error_capture.py\", line 57, in <module>\n    buggy()\n  File \"d:\\ai-debugger\\backend\\error_capture.py\", line 54, in buggy\n    print(a[5])  # This will raise IndexError\n          ~^^^\nIndexError: list index out of range\n",
+  "timestamp": "2025-09-11T14:32:03.902167",
+  "note": "Enhanced error capture with retry and async POST"
+}
