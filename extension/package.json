@@ -1,0 +1,23 @@
+{
+  "name": "ai-debugger",
+  "displayName": "AI Debugger",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+     "build": "tsc -p ./",
+    "start": "node out/extension.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "ai-debugger.start",
+        "title": "Start AI Debugger"
+      }
+    ]
+  }
+}
